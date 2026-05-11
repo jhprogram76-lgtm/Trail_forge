@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrailForge · Rutas MTB</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pine:    #1a2e1a;
+    --forest:  #2d4a2d;
+    --moss:    #4a7c59;
+    --lime:    #7ec850;
+    --glow:    #a8e063;
+    --stone:   #8a9a8a;
+    --snow:    #e8f0e8;
+    --sky:     #c4dfe6;
+    --amber:   #e8a030;
+    --terra:   #c45c2a;
+    --dark:    #0d1a0d;
+    --card-bg: rgba(13,26,13,0.82);
+    --card-border: rgba(126,200,80,0.18);
+    --radius:  14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--dark);
+    color: var(--snow);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── MOUNTAIN SVG BACKGROUND ─────────────────────── */
+  .bg-scene {
+    position: fixed; inset: 0; z-index: 0;
+    background: linear-gradient(180deg,
+      #0a1628 0%, #0d2040 18%, #1a3a1a 55%, #0d1a0d 100%);
+    overflow: hidden;
+  }
+  .bg-scene svg { width: 100%; height: 100%; position: absolute; bottom: 0; }
+  .stars {
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 8%,  rgba(255,255,255,.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 20%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 5%,  rgba(255,255,255,.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 12%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 7%,  rgba(255,255,255,.5) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 33% 3%, rgba(255,255,255,.9) 0%, transparent 100%),
+      radial-gradient(1px 1px at 62% 18%, rgba(255,255,255,.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 78% 25%, #fff 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 92% 10%, rgba(255,255,255,.6) 0%, transparent 100%);
+  }
+  .moon {
+    position: absolute;
+    top: 6%; right: 12%;
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f5f0c8, #d4c870);
+    box-shadow: 0 0 40px 12px rgba(212,200,112,.4), 0 0 80px 25px rgba(212,200,112,.15);
+  }
+
+  /* ─── LAYOUT ───────────────────────────────────────── */
+  .wrapper { position: relative; z-index: 1; }
+
+  /* ─── HEADER / NAV ─────────────────────────────────── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--card-border);
+    backdrop-filter: blur(14px);
+    background: rgba(13,26,13,0.6);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 3px;
+    color: var(--glow);
+    text-shadow: 0 0 20px rgba(168,224,99,.5);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-icon { font-size: 1.6rem; }
+  nav { display: flex; gap: 8px; align-items: center; }
+  .nav-btn {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--stone);
+    font-family: 'Outfit', sans-serif;
+    font-size: .9rem;
+    font-weight: 500;
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .25s;
+    letter-spacing: .5px;
+  }
+  .nav-btn:hover { color: var(--glow); border-color: var(--card-border); }
+  .nav-btn.active { color: var(--dark); background: var(--lime); border-color: var(--lime); font-weight: 600; }
+  .login-btn {
+    background: linear-gradient(135deg, var(--moss), var(--lime));
+    color: var(--dark);
+    font-weight: 700;
+    border: none;
+    padding: 9px 22px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    font-size: .9rem;
+    letter-spacing: .5px;
+    transition: all .25s;
+    box-shadow: 0 4px 16px rgba(126,200,80,.25);
+  }
+  .login-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(126,200,80,.4); }
+
+  /* ─── HERO ─────────────────────────────────────────── */
+  .hero {
+    padding: 90px 40px 60px;
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(126,200,80,.12);
+    border: 1px solid rgba(126,200,80,.3);
+    color: var(--glow);
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 30px;
+    margin-bottom: 22px;
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3.2rem, 8vw, 6.5rem);
+    line-height: .95;
+    letter-spacing: 2px;
+    margin-bottom: 22px;
+    background: linear-gradient(135deg, var(--snow) 0%, var(--glow) 60%, var(--amber) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    font-size: 1.1rem;
+    color: var(--stone);
+    line-height: 1.7;
+    max-width: 580px;
+    margin: 0 auto 38px;
+    font-weight: 300;
+  }
+  .hero-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--moss), var(--lime));
+    color: var(--dark);
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 14px 32px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: .5px;
+    transition: all .3s;
+    box-shadow: 0 6px 24px rgba(126,200,80,.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(126,200,80,.45); }
+  .btn-outline {
+    background: transparent;
+    color: var(--snow);
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 13px 30px;
+    border: 1.5px solid rgba(232,240,232,.25);
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: .5px;
+    transition: all .3s;
+  }
+  .btn-outline:hover { border-color: var(--lime); color: var(--lime); }
+
+  /* ─── STATS BAR ─────────────────────────────────────── */
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    border-top: 1px solid var(--card-border);
+    border-bottom: 1px solid var(--card-border);
+    backdrop-filter: blur(10px);
+    background: rgba(13,26,13,.5);
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    padding: 22px 48px;
+    text-align: center;
+    border-right: 1px solid var(--card-border);
+    flex: 1; min-width: 150px;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem;
+    color: var(--glow);
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: .78rem;
+    color: var(--stone);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  /* ─── SECTION ───────────────────────────────────────── */
+  section { padding: 80px 40px; max-width: 1200px; margin: 0 auto; }
+  .section-label {
+    font-size: .75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--moss);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+    color: var(--snow);
+  }
+  .section-sub {
+    color: var(--stone);
+    font-size: 1rem;
+    font-weight: 300;
+    margin-bottom: 48px;
+    max-width: 520px;
+    line-height: 1.6;
+  }
+
+  /* ─── ROUTES GRID ───────────────────────────────────── */
+  .routes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 24px;
+  }
+  .route-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: all .3s;
+    cursor: pointer;
+    backdrop-filter: blur(14px);
+    position: relative;
+  }
+  .route-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(126,200,80,.4);
+    box-shadow: 0 20px 50px rgba(0,0,0,.5), 0 0 30px rgba(126,200,80,.08);
+  }
+  .route-thumb {
+    height: 160px;
+    position: relative;
+    overflow: hidden;
+  }
+  .route-thumb svg { width: 100%; height: 100%; }
+  .diff-badge {
+    position: absolute;
+    top: 14px; right: 14px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .diff-easy   { background: rgba(126,200,80,.9); color: #0d1a0d; }
+  .diff-medium { background: rgba(232,160,48,.9);  color: #0d1a0d; }
+  .diff-hard   { background: rgba(196,92,42,.9);   color: #fff; }
+  .diff-expert { background: rgba(160,30,30,.9);   color: #fff; }
+  .route-body { padding: 22px; }
+  .route-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 1.5px;
+    color: var(--snow);
+    margin-bottom: 6px;
+  }
+  .route-zone {
+    font-size: .78rem;
+    color: var(--moss);
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .route-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .meta-chip {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .meta-icon { font-size: 1rem; }
+  .meta-info { display: flex; flex-direction: column; }
+  .meta-val { font-size: .92rem; font-weight: 600; color: var(--snow); }
+  .meta-key { font-size: .68rem; color: var(--stone); text-transform: uppercase; letter-spacing: 1px; }
+  .route-actions { display: flex; gap: 10px; }
+  .btn-sm {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: .3px;
+    transition: all .25s;
+    border: none;
+    text-align: center;
+  }
+  .btn-sm.green {
+    background: linear-gradient(135deg, var(--moss), var(--lime));
+    color: var(--dark);
+  }
+  .btn-sm.green:hover { filter: brightness(1.1); }
+  .btn-sm.ghost {
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+    color: var(--stone);
+  }
+  .btn-sm.ghost:hover { color: var(--snow); border-color: rgba(255,255,255,.25); }
+  .profile-tag {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 14px;
+    font-size: .8rem;
+    color: var(--stone);
+  }
+  .profile-line {
+    flex: 1;
+    height: 28px;
+    position: relative;
+  }
+  .profile-line svg { width: 100%; height: 100%; }
+
+  /* ─── ELEVATION PLANNER ─────────────────────────────── */
+  .planner-panel {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 40px;
+    backdrop-filter: blur(16px);
+  }
+  .planner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .field-group { display: flex; flex-direction: column; gap: 8px; }
+  .field-label {
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--moss);
+  }
+  .field-input {
+    background: rgba(255,255,255,.04);
+    border: 1.5px solid rgba(126,200,80,.15);
+    border-radius: 9px;
+    padding: 12px 16px;
+    color: var(--snow);
+    font-family: 'Outfit', sans-serif;
+    font-size: .95rem;
+    transition: all .25s;
+    outline: none;
+  }
+  .field-input:focus { border-color: var(--lime); background: rgba(126,200,80,.06); }
+  .field-input::placeholder { color: rgba(138,154,138,.5); }
+  select.field-input option { background: #1a2e1a; }
+  .planner-chart-wrap {
+    margin-top: 32px;
+    background: rgba(0,0,0,.3);
+    border: 1px solid rgba(126,200,80,.1);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+  }
+  .chart-title {
+    font-family: 'Space Mono', monospace;
+    font-size: .75rem;
+    color: var(--moss);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  canvas#elevChart { width: 100% !important; border-radius: 6px; }
+  .plan-submit {
+    margin-top: 28px;
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .plan-submit .btn-primary { font-size: .95rem; padding: 13px 28px; }
+
+  /* ─── FEATURE CARDS ─────────────────────────────────── */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+  }
+  .feat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 28px;
+    transition: all .3s;
+    backdrop-filter: blur(12px);
+  }
+  .feat-card:hover { transform: translateY(-3px); border-color: rgba(126,200,80,.35); }
+  .feat-icon {
+    font-size: 2rem;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .feat-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.25rem;
+    letter-spacing: 1.5px;
+    color: var(--snow);
+    margin-bottom: 8px;
+  }
+  .feat-desc { font-size: .88rem; color: var(--stone); line-height: 1.6; font-weight: 300; }
+
+  /* ─── MODALS ─────────────────────────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.7);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: linear-gradient(145deg, #1a2e1a, #0d1a0d);
+    border: 1px solid rgba(126,200,80,.2);
+    border-radius: 18px;
+    padding: 40px;
+    width: 440px;
+    max-width: 95vw;
+    transform: translateY(20px);
+    transition: transform .3s;
+    position: relative;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-close {
+    position: absolute; top: 16px; right: 18px;
+    background: none; border: none;
+    color: var(--stone); font-size: 1.4rem;
+    cursor: pointer; line-height: 1;
+    transition: color .2s;
+  }
+  .modal-close:hover { color: var(--snow); }
+  .modal h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 2px;
+    color: var(--glow);
+    margin-bottom: 6px;
+  }
+  .modal p { font-size: .9rem; color: var(--stone); margin-bottom: 28px; font-weight: 300; }
+  .modal-fields { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+  .modal-actions { display: flex; flex-direction: column; gap: 10px; }
+  .modal-divider {
+    text-align: center;
+    font-size: .78rem;
+    color: var(--stone);
+    margin: 4px 0;
+    position: relative;
+  }
+  .modal-divider::before, .modal-divider::after {
+    content: '';
+    position: absolute;
+    top: 50%; width: 38%;
+    height: 1px;
+    background: var(--card-border);
+  }
+  .modal-divider::before { left: 0; }
+  .modal-divider::after { right: 0; }
+  .btn-full {
+    width: 100%; padding: 13px;
+    border-radius: 9px;
+    font-size: .95rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: .5px;
+    transition: all .25s;
+    border: none;
+  }
+  .btn-full.green { background: linear-gradient(135deg, var(--moss), var(--lime)); color: var(--dark); }
+  .btn-full.green:hover { filter: brightness(1.08); }
+  .btn-full.outline {
+    background: transparent;
+    border: 1.5px solid rgba(255,255,255,.15);
+    color: var(--stone);
+  }
+  .btn-full.outline:hover { border-color: var(--lime); color: var(--lime); }
+  .avatar-area {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px;
+    background: rgba(126,200,80,.06);
+    border: 1px solid rgba(126,200,80,.15);
+    border-radius: 10px;
+    margin-bottom: 20px;
+  }
+  .avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--moss), var(--lime));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--dark);
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 1px;
+  }
+  .avatar-info { flex: 1; }
+  .avatar-name { font-weight: 600; font-size: .95rem; }
+  .avatar-role { font-size: .75rem; color: var(--moss); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ─── DOWNLOAD MODAL ─────────────────────────────────── */
+  .download-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .dl-opt {
+    background: rgba(255,255,255,.04);
+    border: 1.5px solid rgba(255,255,255,.08);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .25s;
+  }
+  .dl-opt:hover, .dl-opt.selected {
+    border-color: var(--lime);
+    background: rgba(126,200,80,.08);
+  }
+  .dl-opt-icon { font-size: 1.8rem; margin-bottom: 6px; }
+  .dl-opt-name { font-weight: 600; font-size: .88rem; color: var(--snow); }
+  .dl-opt-ext { font-size: .72rem; color: var(--stone); }
+
+  /* ─── FOOTER ─────────────────────────────────────────── */
+  footer {
+    border-top: 1px solid var(--card-border);
+    padding: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: gap;
+    backdrop-filter: blur(10px);
+    background: rgba(13,26,13,.5);
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 3px;
+    color: var(--glow);
+  }
+  .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+  .footer-links a {
+    color: var(--stone); text-decoration: none;
+    font-size: .85rem; transition: color .2s;
+  }
+  .footer-links a:hover { color: var(--glow); }
+  .footer-copy { font-size: .78rem; color: rgba(138,154,138,.5); }
+
+  /* ─── TOAST ──────────────────────────────────────────── */
+  .toast {
+    position: fixed;
+    bottom: 30px; right: 30px;
+    background: linear-gradient(135deg, var(--forest), var(--moss));
+    border: 1px solid rgba(126,200,80,.3);
+    border-radius: 10px;
+    padding: 14px 22px;
+    font-size: .9rem;
+    font-weight: 500;
+    z-index: 300;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all .35s cubic-bezier(.34,1.56,.64,1);
+    max-width: 320px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.4);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ─── RESPONSIVE ─────────────────────────────────────── */
+  @media (max-width: 768px) {
+    header { padding: 14px 20px; }
+    .nav-btn { display: none; }
+    section { padding: 60px 20px; }
+    .planner-grid { grid-template-columns: 1fr; }
+    .routes-grid { grid-template-columns: 1fr; }
+    .hero { padding: 60px 20px 40px; }
+    footer { flex-direction: column; text-align: center; }
+  }
+
+  /* ─── SHIMMER ANIM ───────────────────────────────────── */
+  @keyframes shimmer {
+    0%   { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .loading-bar {
+    height: 3px;
+    background: linear-gradient(90deg,
+      transparent 0%, var(--lime) 50%, transparent 100%);
+    background-size: 200% auto;
+    animation: shimmer 1.8s linear infinite;
+    border-radius: 2px;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ░░ BACKGROUND SCENE ░░ -->
+<div class="bg-scene">
+  <div class="stars"></div>
+  <div class="moon"></div>
+  <svg viewBox="0 0 1440 500" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Far mountains -->
+    <polygon points="0,500 0,320 80,200 180,300 300,150 420,280 520,100 650,260 760,80 880,240 980,120 1100,270 1200,160 1340,290 1440,200 1440,500" fill="#112011" opacity="0.7"/>
+    <!-- Mid mountains -->
+    <polygon points="0,500 0,400 100,300 200,360 320,240 440,350 540,200 660,320 780,180 900,320 1020,220 1140,350 1240,260 1360,370 1440,300 1440,500" fill="#1a2e1a" opacity="0.85"/>
+    <!-- Snow caps -->
+    <polygon points="300,150 260,220 340,220" fill="rgba(232,240,232,0.55)"/>
+    <polygon points="520,100 475,185 565,185" fill="rgba(232,240,232,0.6)"/>
+    <polygon points="760,80 710,175 810,175" fill="rgba(232,240,232,0.65)"/>
+    <polygon points="980,120 935,200 1025,200" fill="rgba(232,240,232,0.5)"/>
+    <!-- Foreground hills -->
+    <path d="M0,500 Q180,380 360,430 Q540,380 720,410 Q900,370 1080,420 Q1260,380 1440,410 L1440,500 Z" fill="#0d1a0d"/>
+    <!-- Pine trees -->
+    <g fill="#0a150a" opacity="0.9">
+      <polygon points="60,460 50,500 70,500"/>
+      <polygon points="60,445 45,475 75,475"/>
+      <polygon points="60,432 48,460 72,460"/>
+
+      <polygon points="120,455 110,500 130,500"/>
+      <polygon points="120,440 105,470 135,470"/>
+      <polygon points="120,427 108,455 132,455"/>
+
+      <polygon points="200,450 188,500 212,500"/>
+      <polygon points="200,434 185,465 215,465"/>
+
+      <polygon points="1300,455 1288,500 1312,500"/>
+      <polygon points="1300,440 1285,470 1315,470"/>
+      <polygon points="1300,428 1288,455 1312,455"/>
+
+      <polygon points="1380,460 1368,500 1392,500"/>
+      <polygon points="1380,445 1365,475 1395,475"/>
+    </g>
+  </svg>
+</div>
+
+<!-- ░░ WRAPPER ░░ -->
+<div class="wrapper">
+
+  <!-- ── HEADER ── -->
+  <header>
+    <div class="logo">
+      <span class="logo-icon">🚵</span> TrailForge
+    </div>
+    <nav>
+      <button class="nav-btn active" onclick="scrollTo('#rutas')">Rutas</button>
+      <button class="nav-btn" onclick="scrollTo('#planificador')">Planificador</button>
+      <button class="nav-btn" onclick="scrollTo('#features')">Características</button>
+      <button class="login-btn" onclick="openModal('loginModal')">Iniciar Sesión</button>
+    </nav>
+  </header>
+
+  <!-- ── HERO ── -->
+  <div class="hero">
+    <div class="hero-tag">🏔️ Planificación Profesional MTB</div>
+    <h1>Conquista<br>Cada Cima</h1>
+    <p>Planifica, analiza y descarga rutas de montaña con perfiles de altitud precisos, métricas de rendimiento y mapas exportables para tus salidas en bici.</p>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="document.getElementById('rutas').scrollIntoView({behavior:'smooth'})">Ver Rutas ↓</button>
+      <button class="btn-outline" onclick="document.getElementById('planificador').scrollIntoView({behavior:'smooth'})">Crear Ruta</button>
+    </div>
+  </div>
+
+  <!-- ── STATS BAR ── -->
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-num" id="sRoutes">24</div><div class="stat-label">Rutas Activas</div></div>
+    <div class="stat-item"><div class="stat-num" id="sKm">1.847</div><div class="stat-label">Kilómetros</div></div>
+    <div class="stat-item"><div class="stat-num" id="sElev">38.200</div><div class="stat-label">Desnivel (m)</div></div>
+    <div class="stat-item"><div class="stat-num" id="sRiders">312</div><div class="stat-label">Ciclistas</div></div>
+  </div>
+
+  <!-- ── ROUTES SECTION ── -->
+  <section id="rutas">
+    <div class="section-label">📍 Catálogo</div>
+    <div class="section-title">Rutas Disponibles</div>
+    <div class="section-sub">Selecciona una ruta para ver detalles completos, perfil de altitud y descargar el track GPS.</div>
+    <div class="routes-grid" id="routesGrid"></div>
+  </section>
+
+  <!-- ── ELEVATION PLANNER ── -->
+  <section id="planificador">
+    <div class="section-label">⚙️ Herramienta</div>
+    <div class="section-title">Planificador de Rutas</div>
+    <div class="section-sub">Diseña tu propia ruta personalizada con métricas de altitud, dificultad y tiempos estimados.</div>
+    <div class="planner-panel">
+      <div class="planner-grid">
+        <div class="field-group">
+          <label class="field-label">Nombre de la Ruta</label>
+          <input class="field-input" type="text" id="pName" placeholder="Ej: Cima del Águila" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Zona / Comarca</label>
+          <input class="field-input" type="text" id="pZone" placeholder="Ej: Sierra de Guadarrama" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Distancia Total (km)</label>
+          <input class="field-input" type="number" id="pDist" placeholder="0" min="0" max="500" oninput="updatePlan()"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Desnivel Positivo (m)</label>
+          <input class="field-input" type="number" id="pElev" placeholder="0" min="0" max="8000" oninput="updatePlan()"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Altitud Mínima (m)</label>
+          <input class="field-input" type="number" id="pAltMin" placeholder="800" oninput="updatePlan()"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Altitud Máxima (m)</label>
+          <input class="field-input" type="number" id="pAltMax" placeholder="2200" oninput="updatePlan()"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Dificultad</label>
+          <select class="field-input" id="pDiff">
+            <option value="Fácil">🟢 Fácil</option>
+            <option value="Moderada" selected>🟡 Moderada</option>
+            <option value="Difícil">🟠 Difícil</option>
+            <option value="Experto">🔴 Experto</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Tipo de Terreno</label>
+          <select class="field-input" id="pTerrain">
+            <option>Tierra / Sendero</option>
+            <option>Pista Forestal</option>
+            <option>Roca / Técnico</option>
+            <option>Mixto</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="planner-chart-wrap">
+        <div class="chart-title">▲ Perfil de Altitud (simulado)</div>
+        <canvas id="elevChart" height="120"></canvas>
+        <div class="loading-bar" id="loadBar" style="display:none"></div>
+      </div>
+
+      <!-- Estimated metrics -->
+      <div class="route-meta" style="margin-top:24px" id="planMetrics" style="display:none">
+        <div class="meta-chip"><span class="meta-icon">⏱️</span><div class="meta-info"><span class="meta-val" id="mTime">—</span><span class="meta-key">Tiempo Est.</span></div></div>
+        <div class="meta-chip"><span class="meta-icon">🔥</span><div class="meta-info"><span class="meta-val" id="mCal">—</span><span class="meta-key">Calorías</span></div></div>
+        <div class="meta-chip"><span class="meta-icon">⬆️</span><div class="meta-info"><span class="meta-val" id="mGrade">—</span><span class="meta-key">Pend. Media</span></div></div>
+        <div class="meta-chip"><span class="meta-icon">🚵</span><div class="meta-info"><span class="meta-val" id="mSpeed">—</span><span class="meta-key">Vel. Estimada</span></div></div>
+      </div>
+
+      <div class="plan-submit">
+        <button class="btn-primary" onclick="savePlan()">💾 Guardar Ruta</button>
+        <button class="btn-outline" onclick="openDownloadModal()">⬇️ Exportar GPX / PDF</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FEATURES ── -->
+  <section id="features">
+    <div class="section-label">✨ Funciones</div>
+    <div class="section-title">Todo lo que Necesitas</div>
+    <div class="section-sub">Herramientas profesionales para planificación, análisis y comunicación de rutas MTB.</div>
+    <div class="features-grid">
+      <div class="feat-card"><span class="feat-icon">🗺️</span><div class="feat-name">Mapas Interactivos</div><div class="feat-desc">Visualiza el trazado sobre cartografía topográfica de alta resolución con curvas de nivel detalladas.</div></div>
+      <div class="feat-card"><span class="feat-icon">📈</span><div class="feat-name">Perfil de Altitud</div><div class="feat-desc">Gráficos de elevación precisos con indicadores de rampas máximas y zonas técnicas.</div></div>
+      <div class="feat-card"><span class="feat-icon">📡</span><div class="feat-name">Exportación GPS</div><div class="feat-desc">Descarga tu ruta en formatos GPX, KML y PDF para usar en cualquier dispositivo de navegación.</div></div>
+      <div class="feat-card"><span class="feat-icon">⏱️</span><div class="feat-name">Tiempos Estimados</div><div class="feat-desc">Algoritmo que calcula tiempos realistas según desnivel, distancia y nivel del ciclista.</div></div>
+      <div class="feat-card"><span class="feat-icon">🌦️</span><div class="feat-name">Condiciones</div><div class="feat-desc">Integración con datos meteorológicos para planificar salidas seguras en condiciones óptimas.</div></div>
+      <div class="feat-card"><span class="feat-icon">👥</span><div class="feat-name">Grupos y Clubs</div><div class="feat-desc">Comparte rutas con tu centro excursionista, gestiona participantes y comunica puntos de encuentro.</div></div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div class="footer-logo">🚵 TrailForge</div>
+    <div class="footer-links">
+      <a href="#">Rutas</a>
+      <a href="#">Planificador</a>
+      <a href="#">Blog</a>
+      <a href="https://github.com" target="_blank">GitHub</a>
+      <a href="https://linkedin.com" target="_blank">LinkedIn</a>
+      <a href="#">Contacto</a>
+    </div>
+    <div class="footer-copy">© 2025 TrailForge · Planificación MTB Profesional</div>
+  </footer>
+
+</div><!-- /wrapper -->
+
+<!-- ░░ LOGIN MODAL ░░ -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
+    <h2>Bienvenido</h2>
+    <p>Accede a tu cuenta para gestionar y descargar rutas.</p>
+    <div id="loginForm">
+      <div class="modal-fields">
+        <div class="field-group"><label class="field-label">Email</label><input class="field-input" type="email" id="lEmail" placeholder="correo@ejemplo.com"/></div>
+        <div class="field-group"><label class="field-label">Contraseña</label><input class="field-input" type="password" id="lPass" placeholder="••••••••"/></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-full green" onclick="doLogin()">Iniciar Sesión</button>
+        <div class="modal-divider">o</div>
+        <button class="btn-full outline" onclick="showRegister()">Crear cuenta nueva</button>
+      </div>
+    </div>
+    <div id="registerForm" style="display:none">
+      <div class="modal-fields">
+        <div class="field-group"><label class="field-label">Nombre Completo</label><input class="field-input" type="text" id="rName" placeholder="Juan García"/></div>
+        <div class="field-group"><label class="field-label">Email</label><input class="field-input" type="email" id="rEmail" placeholder="correo@ejemplo.com"/></div>
+        <div class="field-group"><label class="field-label">Contraseña</label><input class="field-input" type="password" id="rPass" placeholder="••••••••"/></div>
+        <div class="field-group"><label class="field-label">Club / Centro</label><input class="field-input" type="text" id="rClub" placeholder="Ej: Club Montañero Picos"/></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-full green" onclick="doRegister()">Registrarse</button>
+        <div class="modal-divider">o</div>
+        <button class="btn-full outline" onclick="showLogin()">Ya tengo cuenta</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ DOWNLOAD MODAL ░░ -->
+<div class="modal-overlay" id="downloadModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('downloadModal')">✕</button>
+    <h2>Exportar Ruta</h2>
+    <p id="dlRouteName">Selecciona formato de descarga para tu ruta.</p>
+    <div class="download-options">
+      <div class="dl-opt selected" id="dlGpx" onclick="selectDl('gpx')">
+        <div class="dl-opt-icon">🗺️</div>
+        <div class="dl-opt-name">GPX</div>
+        <div class="dl-opt-ext">GPS Exchange</div>
+      </div>
+      <div class="dl-opt" id="dlKml" onclick="selectDl('kml')">
+        <div class="dl-opt-icon">🌍</div>
+        <div class="dl-opt-name">KML</div>
+        <div class="dl-opt-ext">Google Earth</div>
+      </div>
+      <div class="dl-opt" id="dlPdf" onclick="selectDl('pdf')">
+        <div class="dl-opt-icon">📄</div>
+        <div class="dl-opt-name">PDF</div>
+        <div class="dl-opt-ext">Ficha Imprimible</div>
+      </div>
+      <div class="dl-opt" id="dlCsv" onclick="selectDl('csv')">
+        <div class="dl-opt-icon">📊</div>
+        <div class="dl-opt-name">CSV</div>
+        <div class="dl-opt-ext">Datos / Excel</div>
+      </div>
+    </div>
+    <button class="btn-full green" onclick="executeDownload()">⬇️ Descargar Ahora</button>
+  </div>
+</div>
+
+<!-- ░░ ROUTE DETAIL MODAL ░░ -->
+<div class="modal-overlay" id="routeModal">
+  <div class="modal" style="width:540px">
+    <button class="modal-close" onclick="closeModal('routeModal')">✕</button>
+    <div id="routeModalContent"></div>
+  </div>
+</div>
+
+<!-- ░░ TOAST ░░ -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────
+//  DATA
+// ─────────────────────────────────────────────
+const ROUTES = [
+  {
+    id: 1,
+    name: "Cima del Águila",
+    zone: "Sierra de Guadarrama",
+    km: 38.5,
+    elev: 1420,
+    time: "3h 45min",
+    altMin: 1050,
+    altMax: 2249,
+    diff: "Difícil",
+    terrain: "Mixto",
+    rating: 4.8,
+    calories: 2100,
+    color1: "#1a4020",
+    color2: "#2d6040",
+    profile: [1050,1080,1120,1200,1350,1480,1550,1620,1700,1850,1980,2100,2200,2249,2180,2050,1900,1750,1600,1400,1250,1100,1050]
+  },
+  {
+    id: 2,
+    name: "Vuelta al Collado",
+    zone: "Parque Natural Peñalara",
+    km: 22.3,
+    elev: 780,
+    time: "2h 20min",
+    altMin: 900,
+    altMax: 1680,
+    diff: "Moderada",
+    terrain: "Tierra / Sendero",
+    rating: 4.5,
+    calories: 1350,
+    color1: "#1a3a10",
+    color2: "#3a6020",
+    profile: [900,920,950,1000,1100,1200,1350,1480,1580,1650,1680,1620,1500,1380,1250,1100,980,900]
+  },
+  {
+    id: 3,
+    name: "Ruta de los Pinos",
+    zone: "Bosque de Valsaín",
+    km: 14.8,
+    elev: 340,
+    time: "1h 30min",
+    altMin: 1200,
+    altMax: 1540,
+    diff: "Fácil",
+    terrain: "Pista Forestal",
+    rating: 4.9,
+    calories: 750,
+    color1: "#103020",
+    color2: "#204a30",
+    profile: [1200,1210,1230,1260,1300,1340,1380,1420,1460,1490,1520,1540,1520,1490,1450,1400,1340,1280,1200]
+  },
+  {
+    id: 4,
+    name: "Paso del Diablo",
+    zone: "Macizo Central Pirenaico",
+    km: 54.2,
+    elev: 2800,
+    time: "6h 10min",
+    altMin: 850,
+    altMax: 3050,
+    diff: "Experto",
+    terrain: "Roca / Técnico",
+    rating: 4.7,
+    calories: 3800,
+    color1: "#2a1510",
+    color2: "#4a2518",
+    profile: [850,900,1000,1200,1400,1650,1900,2100,2350,2600,2800,3000,3050,2900,2700,2500,2200,1900,1600,1300,1050,850]
+  },
+  {
+    id: 5,
+    name: "Circular del Hayedo",
+    zone: "Parque Natural Redes, Asturias",
+    km: 28.6,
+    elev: 1050,
+    time: "3h 00min",
+    altMin: 400,
+    altMax: 1450,
+    diff: "Moderada",
+    terrain: "Tierra / Sendero",
+    rating: 4.6,
+    calories: 1600,
+    color1: "#1a3a1a",
+    color2: "#2a5a2a",
+    profile: [400,450,550,700,900,1050,1200,1350,1420,1450,1380,1250,1100,950,800,650,500,400]
+  },
+  {
+    id: 6,
+    name: "Sendero Volcánico",
+    zone: "Parque Natural Teide, Tenerife",
+    km: 31.0,
+    elev: 1600,
+    time: "3h 40min",
+    altMin: 700,
+    altMax: 2300,
+    diff: "Difícil",
+    terrain: "Roca / Técnico",
+    rating: 4.9,
+    calories: 2200,
+    color1: "#2a1a08",
+    color2: "#4a3010",
+    profile: [700,780,900,1050,1200,1400,1600,1800,1950,2100,2200,2280,2300,2250,2100,1900,1650,1400,1100,850,700]
+  }
+];
+
+let currentUser = null;
+let selectedDlFormat = 'gpx';
+let currentDownloadRoute = null;
+let chartInstance = null;
+
+// ─────────────────────────────────────────────
+//  RENDER ROUTES
+// ─────────────────────────────────────────────
+function getDiffClass(d) {
+  const m = { 'Fácil':'easy','Moderada':'medium','Difícil':'hard','Experto':'expert' };
+  return m[d] || 'medium';
+}
+
+function miniProfile(profile, c1, c2) {
+  if (!profile || profile.length < 2) return '';
+  const mn = Math.min(...profile), mx = Math.max(...profile);
+  const w = 200, h = 36;
+  const pts = profile.map((v,i) => {
+    const x = (i / (profile.length-1)) * w;
+    const y = h - ((v-mn)/(mx-mn||1)) * (h-6) - 3;
+    return `${x},${y}`;
+  }).join(' ');
+  const areaPts = `0,${h} ` + pts + ` ${w},${h}`;
+  return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <defs><linearGradient id="pg${profile[0]}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${c2}" stop-opacity=".7"/>
+      <stop offset="100%" stop-color="${c1}" stop-opacity=".2"/>
+    </linearGradient></defs>
+    <polygon points="${areaPts}" fill="url(#pg${profile[0]})"/>
+    <polyline points="${pts}" fill="none" stroke="#7ec850" stroke-width="1.8" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+function thumbGradient(r) {
+  return `<svg viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="tg${r.id}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${r.color1}"/>
+        <stop offset="100%" stop-color="${r.color2}"/>
+      </linearGradient>
+    </defs>
+    <rect width="360" height="160" fill="url(#tg${r.id})"/>
+    <!-- mountain silhouette -->
+    <polygon points="0,160 0,110 60,60 120,100 180,30 240,80 300,50 360,90 360,160" fill="rgba(0,0,0,0.35)"/>
+    <polygon points="0,160 0,130 80,90 160,110 240,70 320,100 360,85 360,160" fill="rgba(0,0,0,0.25)"/>
+    <!-- route line -->
+    <polyline points="20,140 60,100 120,80 180,50 240,70 300,60 340,80" fill="none" stroke="#a8e063" stroke-width="2.5" stroke-dasharray="5,3" opacity="0.8"/>
+    <!-- start/end dots -->
+    <circle cx="20" cy="140" r="5" fill="#7ec850"/>
+    <circle cx="340" cy="80" r="5" fill="#e8a030"/>
+  </svg>`;
+}
+
+function renderRoutes() {
+  const grid = document.getElementById('routesGrid');
+  grid.innerHTML = ROUTES.map(r => `
+    <div class="route-card" onclick="openRouteModal(${r.id})">
+      <div class="route-thumb">
+        ${thumbGradient(r)}
+        <div class="diff-badge diff-${getDiffClass(r.diff)}">${r.diff}</div>
+      </div>
+      <div class="route-body">
+        <div class="route-name">${r.name}</div>
+        <div class="route-zone">📍 ${r.zone}</div>
+        <div class="profile-tag">
+          <span>↗</span>
+          <div class="profile-line">${miniProfile(r.profile, r.color1, r.color2)}</div>
+          <span style="font-size:.75rem;color:var(--glow)">${r.elev}m</span>
+        </div>
+        <div class="route-meta">
+          <div class="meta-chip"><span class="meta-icon">📏</span><div class="meta-info"><span class="meta-val">${r.km} km</span><span class="meta-key">Distancia</span></div></div>
+          <div class="meta-chip"><span class="meta-icon">⏱️</span><div class="meta-info"><span class="meta-val">${r.time}</span><span class="meta-key">Duración</span></div></div>
+          <div class="meta-chip"><span class="meta-icon">⬆️</span><div class="meta-info"><span class="meta-val">${r.altMax}m</span><span class="meta-key">Alt. Max</span></div></div>
+          <div class="meta-chip"><span class="meta-icon">⭐</span><div class="meta-info"><span class="meta-val">${r.rating}</span><span class="meta-key">Valoración</span></div></div>
+        </div>
+        <div class="route-actions">
+          <button class="btn-sm green" onclick="event.stopPropagation();prepareDownload(${r.id})">⬇️ Descargar</button>
+          <button class="btn-sm ghost" onclick="event.stopPropagation();openRouteModal(${r.id})">Ver Detalles</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─────────────────────────────────────────────
+//  ROUTE DETAIL MODAL
+// ─────────────────────────────────────────────
+function openRouteModal(id) {
+  const r = ROUTES.find(x => x.id === id);
+  if (!r) return;
+  const mn = Math.min(...r.profile), mx = Math.max(...r.profile);
+  const pctGrade = r.elev / (r.km * 10);
+  document.getElementById('routeModalContent').innerHTML = `
+    <h2>${r.name}</h2>
+    <div style="color:var(--moss);font-size:.78rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:20px">📍 ${r.zone}</div>
+    <div class="route-meta">
+      <div class="meta-chip"><span class="meta-icon">📏</span><div class="meta-info"><span class="meta-val">${r.km} km</span><span class="meta-key">Distancia</span></div></div>
+      <div class="meta-chip"><span class="meta-icon">⏱️</span><div class="meta-info"><span class="meta-val">${r.time}</span><span class="meta-key">Duración Est.</span></div></div>
+      <div class="meta-chip"><span class="meta-icon">⬆️</span><div class="meta-info"><span class="meta-val">${r.elev} m</span><span class="meta-key">Desnivel +</span></div></div>
+      <div class="meta-chip"><span class="meta-icon">🏔️</span><div class="meta-info"><span class="meta-val">${r.altMin}–${r.altMax}m</span><span class="meta-key">Altitud</span></div></div>
+      <div class="meta-chip"><span class="meta-icon">🔥</span><div class="meta-info"><span class="meta-val">~${r.calories} kcal</span><span class="meta-key">Calorías</span></div></div>
+      <div class="meta-chip"><span class="meta-icon">🌄</span><div class="meta-info"><span class="meta-val">${r.terrain}</span><span class="meta-key">Terreno</span></div></div>
+    </div>
+    <div class="planner-chart-wrap" style="margin-top:16px">
+      <div class="chart-title">▲ Perfil de Altitud</div>
+      <canvas id="modalChart" height="100"></canvas>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button class="btn-sm green" style="flex:2" onclick="prepareDownload(${r.id});closeModal('routeModal')">⬇️ Descargar Ruta</button>
+      <button class="btn-sm ghost" onclick="closeModal('routeModal')">Cerrar</button>
+    </div>
+  `;
+  openModal('routeModal');
+  setTimeout(() => drawProfileChart('modalChart', r.profile, r.altMin, r.altMax), 80);
+}
+
+// ─────────────────────────────────────────────
+//  CHART (Canvas)
+// ─────────────────────────────────────────────
+function drawProfileChart(canvasId, profile, altMin, altMax) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.offsetWidth;
+  const H = canvas.offsetHeight;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.scale(dpr, dpr);
+
+  const PAD = { t:12, r:14, b:30, l:48 };
+  const cW = W - PAD.l - PAD.r;
+  const cH = H - PAD.t - PAD.b;
+
+  const mn = Math.min(...profile) - 30;
+  const mx = Math.max(...profile) + 50;
+
+  function px(i) { return PAD.l + (i / (profile.length-1)) * cW; }
+  function py(v) { return PAD.t + cH - ((v - mn) / (mx - mn)) * cH; }
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(126,200,80,0.1)';
+  ctx.lineWidth = 1;
+  for (let i=0; i<4; i++) {
+    const y = PAD.t + (cH / 3) * i;
+    ctx.beginPath(); ctx.moveTo(PAD.l, y); ctx.lineTo(PAD.l + cW, y); ctx.stroke();
+  }
+
+  // Gradient fill
+  const grad = ctx.createLinearGradient(0, PAD.t, 0, PAD.t + cH);
+  grad.addColorStop(0, 'rgba(126,200,80,0.35)');
+  grad.addColorStop(1, 'rgba(126,200,80,0.02)');
+
+  ctx.beginPath();
+  ctx.moveTo(px(0), PAD.t + cH);
+  profile.forEach((v,i) => ctx.lineTo(px(i), py(v)));
+  ctx.lineTo(px(profile.length-1), PAD.t + cH);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  profile.forEach((v,i) => i===0 ? ctx.moveTo(px(i), py(v)) : ctx.lineTo(px(i), py(v)));
+  ctx.strokeStyle = '#7ec850';
+  ctx.lineWidth = 2.2;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // Max point marker
+  const maxIdx = profile.indexOf(Math.max(...profile));
+  ctx.beginPath();
+  ctx.arc(px(maxIdx), py(profile[maxIdx]), 5, 0, Math.PI*2);
+  ctx.fillStyle = '#e8a030';
+  ctx.fill();
+
+  // Y labels
+  ctx.fillStyle = 'rgba(138,154,138,0.8)';
+  ctx.font = `${10 * dpr / dpr}px Space Mono, monospace`;
+  ctx.textAlign = 'right';
+  for (let i=0; i<=3; i++) {
+    const val = Math.round(mn + ((mx-mn)/3)*i);
+    ctx.fillText(val + 'm', PAD.l - 6, PAD.t + cH - (cH/3)*i + 4);
+  }
+
+  // X labels (km)
+  ctx.textAlign = 'center';
+  const step = Math.ceil(profile.length / 5);
+  for (let i=0; i < profile.length; i += step) {
+    const kmVal = Math.round((i/(profile.length-1)) * (altMax || 30));
+    ctx.fillText(i === 0 ? 'Inicio' : kmVal + 'km', px(i), PAD.t + cH + 18);
+  }
+}
+
+// ─────────────────────────────────────────────
+//  ELEVATION PLANNER
+// ─────────────────────────────────────────────
+function updatePlan() {
+  const dist = parseFloat(document.getElementById('pDist').value) || 0;
+  const elev = parseFloat(document.getElementById('pElev').value) || 0;
+  const altMin = parseFloat(document.getElementById('pAltMin').value) || 800;
+  const altMax = parseFloat(document.getElementById('pAltMax').value) || 1800;
+  const diff = document.getElementById('pDiff').value;
+
+  if (dist > 0) {
+    // Generate synthetic profile
+    const pts = 25;
+    const profile = [];
+    const range = altMax - altMin;
+    for (let i=0; i<pts; i++) {
+      const t = i / (pts-1);
+      const wave = Math.sin(t * Math.PI * 2.5) * 0.4 + Math.sin(t * Math.PI * 4) * 0.15;
+      const base = altMin + range * (0.1 + 0.7 * Math.sin(t * Math.PI) + wave * 0.2);
+      profile.push(Math.round(Math.max(altMin, Math.min(altMax, base))));
+    }
+    profile[0] = altMin;
+    profile[Math.floor(pts * 0.55)] = altMax;
+    profile[pts-1] = Math.round(altMin + range * 0.15);
+
+    // Draw chart
+    const canvas = document.getElementById('elevChart');
+    canvas.style.display = 'block';
+    canvas.height = 130;
+    setTimeout(() => drawProfileChart('elevChart', profile, altMin, altMax), 50);
+
+    // Metrics
+    const speeds = { 'Fácil': 14, 'Moderada': 12, 'Difícil': 9, 'Experto': 7 };
+    const spd = speeds[diff] || 10;
+    const timeH = dist / spd + (elev / 1000) * 0.7;
+    const h = Math.floor(timeH);
+    const m = Math.round((timeH - h) * 60);
+    const cals = Math.round(dist * 45 + elev * 0.8);
+    const grade = dist > 0 ? (elev / (dist * 10)).toFixed(1) : '—';
+
+    document.getElementById('mTime').textContent = `${h}h ${m}min`;
+    document.getElementById('mCal').textContent = `~${cals} kcal`;
+    document.getElementById('mGrade').textContent = `${grade}%`;
+    document.getElementById('mSpeed').textContent = `~${spd} km/h`;
+    document.getElementById('planMetrics').style.display = 'grid';
+  }
+}
+
+function savePlan() {
+  const name = document.getElementById('pName').value.trim();
+  if (!name) { showToast('⚠️ Introduce un nombre para la ruta'); return; }
+  const dist = parseFloat(document.getElementById('pDist').value) || 0;
+  if (!dist) { showToast('⚠️ Introduce la distancia'); return; }
+  showToast(`✅ Ruta "${name}" guardada correctamente`);
+}
+
+// ─────────────────────────────────────────────
+//  DOWNLOAD
+// ─────────────────────────────────────────────
+function prepareDownload(routeId) {
+  const r = ROUTES.find(x => x.id === routeId);
+  if (!r) return;
+  currentDownloadRoute = r;
+  document.getElementById('dlRouteName').textContent = `Ruta: ${r.name} · ${r.km} km`;
+  openModal('downloadModal');
+}
+
+function openDownloadModal() {
+  const name = document.getElementById('pName').value.trim() || 'Ruta Personalizada';
+  const dist = document.getElementById('pDist').value || '?';
+  currentDownloadRoute = { name, km: dist, id: 'custom' };
+  document.getElementById('dlRouteName').textContent = `Ruta: ${name} · ${dist} km`;
+  openModal('downloadModal');
+}
+
+function selectDl(fmt) {
+  selectedDlFormat = fmt;
+  ['gpx','kml','pdf','csv'].forEach(f => {
+    document.getElementById('dl'+f.charAt(0).toUpperCase()+f.slice(1))
+      .classList.toggle('selected', f === fmt);
+  });
+}
+
+function executeDownload() {
+  if (!currentDownloadRoute) return;
+  const r = currentDownloadRoute;
+  let content = '', mime = '', ext = selectedDlFormat;
+
+  if (selectedDlFormat === 'gpx') {
+    mime = 'application/gpx+xml';
+    content = generateGPX(r);
+  } else if (selectedDlFormat === 'kml') {
+    mime = 'application/vnd.google-earth.kml+xml';
+    content = generateKML(r);
+  } else if (selectedDlFormat === 'csv') {
+    mime = 'text/csv';
+    content = generateCSV(r);
+  } else {
+    mime = 'text/html';
+    ext = 'html';
+    content = generatePDFSheet(r);
+  }
+
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${(r.name || 'ruta').replace(/\s+/g,'_')}.${ext}`;
+  a.click();
+  URL.revokeObjectURL(url);
+  closeModal('downloadModal');
+  showToast(`✅ "${r.name}" descargado como .${ext.toUpperCase()}`);
+}
+
+function generateGPX(r) {
+  const pts = (r.profile || []).map((alt, i) => {
+    const frac = i / ((r.profile.length||1) - 1);
+    const lat = (40.4 + frac * 0.35).toFixed(6);
+    const lon = (-3.7 + frac * 0.5).toFixed(6);
+    return `    <trkpt lat="${lat}" lon="${lon}"><ele>${alt}</ele></trkpt>`;
+  }).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TrailForge MTB Planner">
+  <metadata><name>${r.name}</name></metadata>
+  <trk>
+    <name>${r.name}</name>
+    <desc>Zona: ${r.zone||''} | ${r.km} km | Desnivel: ${r.elev||''}m</desc>
+    <trkseg>
+${pts}
+    </trkseg>
+  </trk>
+</gpx>`;
+}
+
+function generateKML(r) {
+  const coords = (r.profile || []).map((alt, i) => {
+    const frac = i / ((r.profile.length||1) - 1);
+    return `${(-3.7 + frac * 0.5).toFixed(6)},${(40.4 + frac * 0.35).toFixed(6)},${alt}`;
+  }).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Placemark>
+    <name>${r.name}</name>
+    <description>${r.km} km · ${r.elev||''}m desnivel</description>
+    <LineString>
+      <altitudeMode>absolute</altitudeMode>
+      <coordinates>${coords}</coordinates>
+    </LineString>
+  </Placemark>
+</kml>`;
+}
+
+function generateCSV(r) {
+  const rows = ['Punto,Distancia_km,Altitud_m'];
+  (r.profile || []).forEach((alt, i) => {
+    const km = ((i / ((r.profile.length||1)-1)) * (r.km||0)).toFixed(2);
+    rows.push(`${i+1},${km},${alt}`);
+  });
+  return rows.join('\n');
+}
+
+function generatePDFSheet(r) {
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8">
+<style>
+  body{font-family:'Segoe UI',sans-serif;margin:40px;color:#111;background:#fff}
+  h1{font-size:2rem;color:#2d4a2d;margin-bottom:4px}
+  .sub{color:#4a7c59;font-size:.9rem;margin-bottom:24px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px}
+  .chip{border:1px solid #e0e8e0;border-radius:8px;padding:14px;text-align:center}
+  .chip-val{font-size:1.5rem;font-weight:700;color:#2d4a2d}
+  .chip-key{font-size:.75rem;color:#888;text-transform:uppercase}
+  .badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:.78rem;font-weight:700;background:#7ec850;color:#0d1a0d}
+  footer{margin-top:40px;font-size:.75rem;color:#aaa;border-top:1px solid #eee;padding-top:12px}
+</style></head><body>
+<h1>${r.name || 'Ruta MTB'}</h1>
+<div class="sub">📍 ${r.zone || ''} &nbsp;|&nbsp; <span class="badge">${r.diff || ''}</span></div>
+<div class="grid">
+  <div class="chip"><div class="chip-val">${r.km} km</div><div class="chip-key">Distancia</div></div>
+  <div class="chip"><div class="chip-val">${r.elev || '—'} m</div><div class="chip-key">Desnivel +</div></div>
+  <div class="chip"><div class="chip-val">${r.time || '—'}</div><div class="chip-key">Duración Est.</div></div>
+  <div class="chip"><div class="chip-val">${r.altMin || '—'} m</div><div class="chip-key">Altitud Mínima</div></div>
+  <div class="chip"><div class="chip-val">${r.altMax || '—'} m</div><div class="chip-key">Altitud Máxima</div></div>
+  <div class="chip"><div class="chip-val">${r.calories || '—'} kcal</div><div class="chip-key">Calorías Est.</div></div>
+</div>
+<p style="color:#555;font-size:.9rem">Terreno: <strong>${r.terrain || '—'}</strong></p>
+<footer>Generado por TrailForge MTB Planner · trailforge.app</footer>
+</body></html>`;
+}
+
+// ─────────────────────────────────────────────
+//  AUTH
+// ─────────────────────────────────────────────
+function doLogin() {
+  const email = document.getElementById('lEmail').value.trim();
+  const pass  = document.getElementById('lPass').value;
+  if (!email || !pass) { showToast('⚠️ Completa todos los campos'); return; }
+  currentUser = { name: email.split('@')[0], email, role: 'Ciclista' };
+  updateUserUI();
+  closeModal('loginModal');
+  showToast(`👋 Bienvenido, ${currentUser.name}!`);
+}
+
+function doRegister() {
+  const name  = document.getElementById('rName').value.trim();
+  const email = document.getElementById('rEmail').value.trim();
+  const pass  = document.getElementById('rPass').value;
+  if (!name || !email || !pass) { showToast('⚠️ Completa todos los campos'); return; }
+  currentUser = { name, email, role: 'Ciclista Registrado' };
+  updateUserUI();
+  closeModal('loginModal');
+  showToast(`✅ Cuenta creada! Bienvenido, ${name}!`);
+}
+
+function updateUserUI() {
+  if (!currentUser) return;
+  const btn = document.querySelector('.login-btn');
+  const initials = currentUser.name.substring(0,2).toUpperCase();
+  btn.innerHTML = `<span style="display:flex;align-items:center;gap:8px">
+    <span style="width:24px;height:24px;border-radius:50%;background:#0d1a0d;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--lime)">${initials}</span>
+    ${currentUser.name}
+  </span>`;
+  btn.onclick = () => showToast(`Sesión activa: ${currentUser.email}`);
+}
+
+function showRegister() {
+  document.getElementById('loginForm').style.display = 'none';
+  document.getElementById('registerForm').style.display = 'block';
+}
+function showLogin() {
+  document.getElementById('registerForm').style.display = 'none';
+  document.getElementById('loginForm').style.display = 'block';
+}
+
+// ─────────────────────────────────────────────
+//  MODALS
+// ─────────────────────────────────────────────
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) closeModal(o.id); });
+});
+
+// ─────────────────────────────────────────────
+//  TOAST
+// ─────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+// ─────────────────────────────────────────────
+//  SCROLL HELPER
+// ─────────────────────────────────────────────
+function scrollTo(id) {
+  document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ─────────────────────────────────────────────
+//  COUNTER ANIM
+// ─────────────────────────────────────────────
+function animateCounters() {
+  const targets = [
+    { id: 'sRoutes', end: 24, suffix: '' },
+    { id: 'sKm',    end: 1847, suffix: '', formatted: true },
+    { id: 'sElev',  end: 38200, suffix: '', formatted: true },
+    { id: 'sRiders',end: 312, suffix: '' }
+  ];
+  targets.forEach(({ id, end, formatted }) => {
+    const el = document.getElementById(id);
+    let cur = 0;
+    const step = end / 60;
+    const int = setInterval(() => {
+      cur = Math.min(cur + step, end);
+      el.textContent = formatted
+        ? Math.floor(cur).toLocaleString('es-ES')
+        : Math.floor(cur);
+      if (cur >= end) clearInterval(int);
+    }, 22);
+  });
+}
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  renderRoutes();
+  animateCounters();
+
+  // Intersection observer to trigger chart when planner is visible
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) updatePlan(); });
+  }, { threshold: 0.2 });
+  const planner = document.getElementById('planificador');
+  if (planner) obs.observe(planner);
+});
+</script>
+</body>
+</html>
